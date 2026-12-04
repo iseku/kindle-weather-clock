@@ -476,7 +476,11 @@ fn build_calendar(now: &chrono::DateTime<FixedOffset>) -> Vec<CalendarRow> {
     let month = now.month();
     let today = now.day();
     let first = NaiveDate::from_ymd_opt(year, month, 1).unwrap();
-    let next = NaiveDate::from_ymd_opt(year, if month == 12 { 1 } else { month + 1 }, 1).unwrap();
+    // 12 月的「下个月 1 号」必须进位到次年 1 月 1 日，否则 next < first，
+    // num_days() 为负、as usize 回绕成巨大值，d 循环超出当月天数，
+    // Solar::from_ymd 收到 day=32 直接 panic（12 月专属 bug）。
+    let (next_year, next_month) = if month == 12 { (year + 1, 1) } else { (year, month + 1) };
+    let next = NaiveDate::from_ymd_opt(next_year, next_month, 1).unwrap();
     let days_in_month = (next - first).num_days() as usize;
     let first_weekday = first.weekday().num_days_from_sunday() as usize;
 
