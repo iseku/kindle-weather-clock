@@ -181,6 +181,12 @@ export component AppWindow inherits Window {
             }
         }
 
+        // ===== 左右功能区分隔竖线（2px 偏细，加宽到 3px）=====
+        Rectangle {
+            width: 3px;
+            background: #000000;
+        }
+
         // ===== RIGHT 40%: 时钟 / 当前天气 / 3日天气 =====
         VerticalLayout {
             spacing: 18px;
